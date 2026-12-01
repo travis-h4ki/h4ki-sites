@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 Impact Report · Hope 4 Kids International</title>
+<meta name="description" content="Hope in Action. Watch the 2026 Impact Report from Hope 4 Kids International.">
+<meta name="theme-color" content="#0B1430">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="styles.css?v=3.9">
+</head>
+<body>
+
+<header class="appbar over" id="appbar">
+  <a href="#top" aria-label="Hope 4 Kids International, back to top">
+    <img class="logo dark" src="media/img/h4ki-logo.svg" alt="">
+    <img class="logo light" src="media/img/h4ki-logo-white.svg" alt="">
+  </a>
+  <span class="name">2026 Impact Report</span>
+  <span class="sp"></span>
+  <button class="menu" id="menuBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Chapters</button>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="2026 Impact Report">
+    <div class="bg"><img src="media/img/p01-cover.jpg" alt="Children from a community we serve, smiling together"></div>
+    <div class="in">
+      <p class="eyebrow">Hope 4 Kids International · Hope in Action</p>
+      <h1>2026 Impact Report</h1>
+      <p class="lead">The year a medical center opened its doors, 120 wells were drilled, and partners gave more in one month than ever before.</p>
+      <div class="cta">
+        <button class="btn fill" data-queue="year"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play the year in 8 films</button>
+        <a href="#leadership">or read the report</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Chapters"></nav>
+    <div id="chapters"></div>
+  </div>
+  <section class="thanks" id="thanks"></section>
+</main>
+
+<footer>
+  <p>Hope 4 Kids International is a 501c3 nonprofit organization. Restoring hope to kids around the world since 1973. Financial figures are interim and unaudited, January through October 2026.</p>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-label="Chapters" aria-modal="true">
+  <div class="grab"></div>
+  <nav id="sheetNav"></nav>
+</aside>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Film player">
+  <div class="top">
+    <b id="plTitle"></b>
+    <button class="icon" id="plPrev" aria-label="Previous film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button class="icon" id="plNext" aria-label="Next film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <button class="icon" id="plClose" aria-label="Close player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="pbody">
+    <div class="stage" id="stage"></div>
+    <div class="queue" id="queue"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="app.js?v=3.10"></script>
+<script src="viz.js?v=3.8"></script>
+</body>
+</html>
