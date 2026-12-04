@@ -86,6 +86,16 @@ const BUILD = [
 
 const TEAMS = [['Guatemala', 54], ['Mexico', 33], ['Uganda', 14], ['Cambodia and Philippines', 13], ['Nepal', 9], ['Romania', 6], ['Namibia', 4]];
 
+/* ---------- Chapter colors: the four logo dots ----------
+   Program chapters follow Travis's section convention (water blue, sponsorship coral, medical mint,
+   projects and education orange). The other chapters cycle the dots so neighbors differ. */
+const ACC = {
+  leadership: 'orange', glance: 'mint', milestones: 'coral', serve: 'blue', teams: 'mint', pastors: 'orange',
+  sponsorship: 'coral', education: 'orange', water: 'blue', projects: 'orange', food: 'coral', health: 'mint',
+  stories: 'mint', engagement: 'blue', stewardship: 'orange', films: 'coral', thanks: 'orange',
+};
+const D4 = '<span class="d4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+
 /* ---------- Icons (24px, stroke) ---------- */
 const IC = {
   drop: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
@@ -159,7 +169,7 @@ const watch = id => `<button class="btn line sm" data-film="${id}">${PLAY}Watch<
    lets CSS size every number in the group so it always fits its tile. */
 const stats = a => `<div class="stats blk" data-k="${a.length}" style="--n:${Math.max(5, ...a.map(x => x[0].length))}">${a.map(([v, l, ic, href]) => {
   const tag = href ? 'a' : 'div';
-  return `<${tag} class="st"${href ? ` href="${href}"` : ''}><b data-count>${v}</b><span class="sl">${ic ? icon(ic) : ''}<span>${l}</span></span></${tag}>`;
+  return `<${tag} class="st"${href ? ` href="${href}" data-acc="${ACC[href.slice(1)] || ''}"` : ''}><b data-count>${v}</b><span class="sl">${ic ? icon(ic) : ''}<span>${l}</span></span></${tag}>`;
 }).join('')}</div>`;
 
 /* small icon tiles: [icon, title, sub] */
@@ -200,13 +210,13 @@ const CH = [
       ['87', 'vocational technical graduates in 2026', 'cap', '#education'],
       ['9.1M+', 'meals through Food 4 Kids since 2015', 'bowl', '#food'],
       ['8', 'countries served', 'globe', '#serve'],
-    ]) + `<div class="banner blk"><span class="si">${icon('heart')}</span><div><b data-count>$976,000</b><span>given in August 2026, the highest month of giving in H4KI history</span></div></div>` },
+    ]) + `<div class="banner blk">${D4}<span class="si">${icon('heart')}</span><div><b data-count>$976,000</b><span>given in August 2026, the highest month of giving in H4KI history</span></div></div>` },
 
   { part: 'The Year', id: 'milestones', n: 'Milestones', h: '2026 Milestones', l: '“The LORD has done great things for us, and we are glad.” Psalm 126:3 (NKJV)',
     html: viz('timeline', `<div class="tl-track"><div class="tl-rail" role="tablist" aria-label="2026, month by month">${MS.map((m, i) => `<button role="tab" class="tl-node${m.key ? ' key' : ''}" aria-selected="${i === 0}" data-i="${i}" aria-label="${m.d}"><i></i><span>${m.m}</span></button>`).join('')}</div></div><div class="tl-card" aria-live="polite"></div>`, 'flat') },
 
   { part: 'Around the World', id: 'serve', n: 'Where We Serve', h: 'Where We Serve', l: 'Eight countries and one home office. Spin the globe and tap a country.',
-    html: viz('globe', `<div class="globe"><div class="cv"></div><p class="hint">Drag to spin · tap a dot</p></div><div class="chips" role="tablist" aria-label="Countries">${SERVE.map((c, i) => `<button role="tab" aria-selected="${i === 0}" data-c="${i}">${c.name}</button>`).join('')}</div><div class="place" aria-live="polite"></div>`) },
+    html: viz('globe', `<div class="globe"><div class="cv"></div><p class="hint">Drag to spin · tap a dot</p></div><div class="chips" role="tablist" aria-label="Countries">${SERVE.map((c, i) => { const d = ['orange', 'coral', 'mint', 'blue'][i % 4]; const st = c.home ? '--c:var(--navy);--con:var(--bg)' : `--c:var(--d-${d});--con:${d === 'blue' ? '#FFFFFF' : '#14275A'}`; return `<button role="tab" aria-selected="${i === 0}" data-c="${i}" style="${st}">${c.name}</button>`; }).join('')}</div><div class="place" aria-live="polite"></div>`) },
 
   { part: 'Around the World', id: 'teams', n: 'Mission Teams', h: 'Mission Teams', l: 'Find your mission moment. Every dot below is one team member.', film: 'guatemala',
     html: viz('teams', `<div class="vh"><p><b data-count>133</b> team members served in <b>8</b> countries</p>${modes([['country', 'By country'], ['new', 'New or returning']])}</div><div class="cv"></div>`)
@@ -258,7 +268,7 @@ const CH = [
       + films(['p1', 'p2', 'build', 'tailor', 'weld', 'hair', 'emmanuel'], 'Step inside the classroom') },
 
   { part: 'Programs', id: 'water', n: 'Water', h: 'Water 4 Kids International', l: 'Pouring life into future generations with the gift of safe water. Every dot is a well.', photo: ['p16-well', 'Children celebrating at a new well'],
-    html: viz('wells', `<div class="vh"><p><b data-count>1,429</b> wells since 2006 · <b class="o">120</b> in 2026</p>${modes([['all', 'All wells'], ['new', '2026 only']])}</div><div class="cv"></div><p class="hint">Touch the water</p>`)
+    html: viz('wells', `<div class="vh"><p><b data-count>1,429</b> wells since 2006 · <b class="o2">120</b> in 2026</p>${modes([['all', 'All wells'], ['new', '2026 only']])}</div><div class="cv"></div><p class="hint">Touch the water</p>`)
       + tabs('water', [
         ['By country', `${h4('Where the 120 wells were drilled')}<div class="stack" role="img" aria-label="Uganda 113, Cambodia 5, Nepal 1, Philippines 1">${[['Uganda', 113], ['Cambodia', 5], ['Nepal', 1], ['Philippines', 1]].map(([c, n], i) => `<span style="--w:${n / 120 * 100}%" class="s${i}"></span>`).join('')}</div><ul class="lg">${[['Uganda', 113], ['Cambodia', 5], ['Nepal (water project)', 1], ['Philippines', 1]].map(([c, n], i) => `<li class="s${i}"><i></i>${c} <b>${n}</b></li>`).join('')}</ul>` + stats([['22', 'wells upgraded to stainless steel', 'well'], ['278', 'water filters for Guatemala, Cambodia and Nepal', 'filter']])],
         ['Big projects', `<div class="rings">${[
@@ -325,14 +335,14 @@ const CH = [
 
 /* ---------- Render ---------- */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-$('#chapters').innerHTML = CH.map(c => `<section class="ch" id="${c.id}">
+$('#chapters').innerHTML = CH.map(c => `<section class="ch" id="${c.id}" data-acc="${ACC[c.id]}">
   <p class="part">${c.part}</p><h2>${c.h}</h2><p class="lede">${c.l}</p>
   ${c.film ? `<div class="media blk">${film(c.film, 1)}</div>` : c.photo ? `<div class="media blk">${photo(c.photo[0], c.photo[1])}</div>` : ''}
   ${c.html || ''}
-</section>`).join('') + `<section class="ch" id="films"><p class="part">Closing</p><h2>All Films</h2><p class="lede">Every film and field clip in this report. Swipe the row, or play them all.</p><div class="blk"><button class="btn fill sm" data-queue="all">${PLAY}Play all ${Object.keys(FILMS).length} films</button></div>${films(Object.keys(FILMS))}</section>`;
+</section>`).join('') + `<section class="ch" id="films" data-acc="${ACC.films}"><p class="part">Closing</p><h2>All Films</h2><p class="lede">Every film and field clip in this report. Swipe the row, or play them all.</p><div class="blk"><button class="btn fill sm" data-queue="all">${PLAY}Play all ${Object.keys(FILMS).length} films</button></div>${films(Object.keys(FILMS))}</section>`;
 
 $('#thanks').innerHTML = `<div class="bgi"><img loading="lazy" src="${I}p24-foot.jpg" alt=""></div><div class="w">
-  <h2>Thank You!</h2>
+  <h2>Thank You!${D4}</h2>
   <p class="beats"><span>Every well.</span><span>Every tuition paid.</span><span>Every meal.</span><span>Every life touched.</span></p>
   <p>You helped make it possible. Different countries. Different stories. One extraordinary impact.</p>
   <div class="media">${film('story', 1)}</div>
@@ -340,7 +350,7 @@ $('#thanks').innerHTML = `<div class="bgi"><img loading="lazy" src="${I}p24-foot
   <a class="btn fill" href="https://hope4kidsinternational.org/" target="_blank" rel="noopener">Give hope today</a></div>`;
 
 const NAV = [...CH.map(c => [c.part, c.id, c.n]), ['Closing', 'films', 'All Films'], ['Closing', 'thanks', 'Thank You']];
-const navHtml = NAV.map((n, i) => (i === 0 || NAV[i - 1][0] !== n[0] ? `<h3>${n[0]}</h3>` : '') + `<a href="#${n[1]}">${n[2]}</a>`).join('');
+const navHtml = NAV.map((n, i) => (i === 0 || NAV[i - 1][0] !== n[0] ? `<h3>${n[0]}</h3>` : '') + `<a href="#${n[1]}" data-acc="${ACC[n[1]]}">${n[2]}</a>`).join('');
 $('#toc').innerHTML = navHtml; $('#sheetNav').innerHTML = navHtml;
 
 /* ---------- Tabs (letters, stories) ---------- */

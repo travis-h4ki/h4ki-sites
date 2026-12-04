@@ -15,7 +15,13 @@
 
   /* theme tokens, re-read when light or dark changes */
   const T = {};
-  const readTheme = () => { const cs = getComputedStyle(root); for (const k of ['navy', 'orange', 'orange-ink', 'soft', 'ink', 'muted', 'bg']) T[k] = cs.getPropertyValue('--' + k).trim(); };
+  const readTheme = () => {
+    const cs = getComputedStyle(root);
+    for (const k of ['navy', 'orange', 'orange-ink', 'soft', 'ink', 'muted', 'bg', 'd-orange', 'd-coral', 'd-mint', 'd-blue', 'i-orange', 'i-coral', 'i-mint', 'i-blue']) T[k] = cs.getPropertyValue('--' + k).trim();
+    T.dots = [T['d-orange'], T['d-coral'], T['d-mint'], T['d-blue']]; T.inks = [T['i-orange'], T['i-coral'], T['i-mint'], T['i-blue']];
+  };
+  /* a chapter's own dot color (--acc) and its deeper text shade, read from the element */
+  const accOf = el => { const cs = getComputedStyle(el); return { acc: cs.getPropertyValue('--acc').trim() || T['d-orange'], ink: cs.getPropertyValue('--acc-ink').trim() || T['i-orange'] }; };
   readTheme();
   const repaint = new Set();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); repaint.forEach(f => f()); });
@@ -98,7 +104,7 @@
     const line = () => {
       const a = mid(nodes[0]), z = mid(nodes[nodes.length - 1]);
       rail.style.setProperty('--lx', a + 'px'); rail.style.setProperty('--rx', (rail.scrollWidth - z) + 'px');
-      rail.style.setProperty('--fx', (mid(nodes[Math.max(cur, 0)]) - a) + 'px');
+      rail.style.setProperty('--fx', (mid(nodes[Math.max(cur, 0)]) - a) + 'px'); rail.style.setProperty('--fw', (z - a) + 'px');
     };
     function show(i, user) {
       i = (i + MS.length) % MS.length; if (i === cur) return; cur = i; const m = MS[i];
@@ -109,6 +115,7 @@
       card.innerHTML = `${m.img ? `<img src="${I}${m.img}.jpg" alt="">` : `<div class="tl-ph"><span>${m.m}</span></div>`}
         <div class="tl-tx"><p class="tl-d">${m.d}${m.key ? '<span class="tag">Milestone</span>' : ''}</p><ul>${m.t.map(x => `<li>${x}</li>`).join('')}</ul>${m.film ? watch(m.film) : ''}</div>
         <div class="tl-nav"><button class="icon" data-step="-1" aria-label="Previous">${CHEV_L}</button><button class="icon" data-step="1" aria-label="Next">${CHEV_R}</button></div>`;
+      card.style.setProperty('--c', getComputedStyle(nodes[i]).getPropertyValue('--c').trim());
       card.classList.add('in');
     }
     rail.addEventListener('click', e => { const b = e.target.closest('.tl-node'); if (b) show(+b.dataset.i, true); });
@@ -152,6 +159,7 @@
   function globe(el) {
     const holder = el.querySelector('.cv'), chipEls = [...el.querySelectorAll('[data-c]')], place = el.querySelector('.place');
     const home = SERVE.findIndex(s => s.home);
+    const col = i => i === home ? T.navy : T.dots[i % 4];
     let sel = -1, lon0 = 18, tilt = 16, tLon = 18, tTilt = 16, auto = !RM, land = [], drag = null, hover = -1, scr = [], W = 0, H = 0, R = 0, cx = 0, cy = 0, inst = null;
     const vec = (la, lo) => [Math.cos(la * d2r) * Math.cos(lo * d2r), Math.cos(la * d2r) * Math.sin(lo * d2r), Math.sin(la * d2r)];
     const arcs = SERVE.map((c, i) => {
@@ -241,10 +249,10 @@
           if (!a) return; const on = i === sel;
           ctx.beginPath(); let pen = false;
           for (const [la, lo, e] of a) { const [x, y, z, rr] = P(la, lo, e); if (z > 0 || rr > R) { pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } else pen = false; }
-          ctx.strokeStyle = on ? T.orange : rgba(T.navy, .3); ctx.lineWidth = on ? 2.2 : 1.1; ctx.stroke();
+          ctx.strokeStyle = on ? col(i) : rgba(col(i), .5); ctx.lineWidth = on ? 2.6 : 1.3; ctx.stroke();
           if (!RM) {
             const t = (now / 5600 + i * .23) % 1, [la, lo, e] = a[Math.floor(t * (a.length - 1))], [x, y, z, rr] = P(la, lo, e);
-            if (z > 0 || rr > R) { ctx.beginPath(); ctx.arc(x, y, on ? 3.2 : 2.4, 0, TAU); ctx.fillStyle = rgba(T.orange, Math.sin(Math.PI * t)); ctx.fill(); }
+            if (z > 0 || rr > R) { ctx.beginPath(); ctx.arc(x, y, on ? 3.2 : 2.4, 0, TAU); ctx.fillStyle = rgba(col(i), Math.sin(Math.PI * t)); ctx.fill(); }
           }
         });
         /* markers */
@@ -253,9 +261,9 @@
         for (const i of order) {
           const s = scr[i]; if (s.z <= 0) continue;
           const on = i === sel, hv = i === hover, isHome = SERVE[i].home;
-          if (on && !RM) { const k = (now % 2400) / 2400; ctx.beginPath(); ctx.arc(s.x, s.y, 7 + 15 * k, 0, TAU); ctx.strokeStyle = rgba(T.orange, .55 * (1 - k)); ctx.lineWidth = 2; ctx.stroke(); }
+          if (on && !RM) { const k = (now % 2400) / 2400; ctx.beginPath(); ctx.arc(s.x, s.y, 7 + 15 * k, 0, TAU); ctx.strokeStyle = rgba(col(i), .6 * (1 - k)); ctx.lineWidth = 2; ctx.stroke(); }
           ctx.beginPath(); ctx.arc(s.x, s.y, (on ? 7 : 5.5) + (hv ? 1.5 : 0), 0, TAU);
-          ctx.fillStyle = on ? T.orange : T.navy; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.bg; ctx.stroke();
+          ctx.fillStyle = col(i); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.bg; ctx.stroke();
           if (isHome) { ctx.beginPath(); ctx.arc(s.x, s.y, 2, 0, TAU); ctx.fillStyle = T.bg; ctx.fill(); }
         }
         if (sel >= 0 && scr[sel].z > 0) label(ctx, scr[sel].x, scr[sel].y, SERVE[sel].name);
@@ -308,20 +316,22 @@
       p.windowResized = () => { if (holder.clientWidth !== W) { layout(); p.resizeCanvas(W, H); } };
       p.draw = () => {
         if (!el.classList.contains('seen')) return;
-        const ctx = p.drawingContext, lay = L[mode], rd = s * .56, base = new Path2D(), hi = new Path2D();
+        const ctx = p.drawingContext, lay = L[mode], rd = s * .56, paths = lay.items.map(() => new Path2D()), A = accOf(el);
         p.clear(); la = Math.min(1, la + .035 * st(p));
         dots.forEach((d, i) => {
           const t = lay.pos[i], q = lf(p, d.k); d.x += (t[0] - d.x) * q; d.y += (t[1] - d.y) * q;
-          const on = mode === 'new' ? t[2] === 0 : t[2] === hov, path = on ? hi : base;
-          path.moveTo(d.x + rd, d.y); path.arc(d.x, d.y, rd, 0, TAU);
+          const path = paths[t[2]]; path.moveTo(d.x + rd, d.y); path.arc(d.x, d.y, rd, 0, TAU);
         });
-        ctx.fillStyle = mode === 'country' && hov >= 0 ? rgba(T.navy, .3) : T.navy; ctx.fill(base);
-        ctx.fillStyle = T.orange; ctx.fill(hi);
+        paths.forEach((path, g) => {
+          if (mode === 'new') ctx.fillStyle = g === 0 ? A.acc : T.navy;
+          else ctx.fillStyle = rgba(T.dots[g % 4], hov >= 0 && g !== hov ? .28 : 1);
+          ctx.fill(path);
+        });
         ctx.globalAlpha = RM ? 1 : ease(la); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         lay.items.forEach((it, gi) => {
           ctx.font = `700 13px ${FONT}`; ctx.fillStyle = T.ink;
           const lines = wrap(ctx, it.l, it.w + 8); lines.forEach((ln, k) => ctx.fillText(ln, it.cx, it.ly + k * 16));
-          ctx.font = `800 15px ${FONT}`; ctx.fillStyle = (mode === 'new' ? gi === 0 : gi === hov) ? T['orange-ink'] : T.muted;
+          ctx.font = `800 15px ${FONT}`; ctx.fillStyle = mode === 'new' ? (gi === 0 ? A.ink : T.muted) : T.inks[gi % 4];
           ctx.fillText(it.sub, it.cx, it.ly + lines.length * 16 + 1);
         });
         ctx.globalAlpha = 1;
@@ -361,7 +371,7 @@
           const path = isNew ? nw : old; path.moveTo(x + r, y); path.arc(x, y, r, 0, TAU);
         }
         ctx.fillStyle = rgba(T.navy, .82 - .66 * k); ctx.fill(old);
-        ctx.fillStyle = T.orange; ctx.fill(nw);
+        ctx.fillStyle = accOf(el).acc; ctx.fill(nw);
       };
     });
   }
@@ -403,8 +413,8 @@
           if (mx > -1e3) { const dx = x - mx, dy = y - my, d = Math.hypot(dx, dy); if (d < 44 && d > .01) { const f = Math.pow(1 - d / 44, 2); x += dx / d * f * 5; y += dy / d * f * 5; } }
           const path = isNew ? nw : old; path.moveTo(x + r, y); path.arc(x, y, r, 0, TAU);
         }
-        ctx.fillStyle = rgba(T.navy, .8 - .66 * k); ctx.fill(old);
-        ctx.fillStyle = T.orange; ctx.fill(nw);
+        ctx.fillStyle = rgba(accOf(el).acc, .85 - .68 * k); ctx.fill(old);
+        ctx.fillStyle = T['d-orange']; ctx.fill(nw);
       };
     });
   }
